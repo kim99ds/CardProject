@@ -1,0 +1,210 @@
+/* ========================= */
+/*            Reset          */
+/* ========================= */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+ul { list-style: none; }
+a { color: #000; text-decoration: none; }
+img { display: block; border: 0; }
+
+
+/* ========================= */
+/*          Banner           */
+/* ========================= */
+.banner {
+    width: 100%;
+    height: 340px;
+    margin-top: 100px;
+    background-color: #F5F5F5;
+}
+
+.swiper {
+    width: 1220px;
+    height: 100%;
+}
+
+.swiper-slide {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #F5F5F5;
+}
+
+.swiper-slide img {
+    width: 860px;
+    height: 100%;
+    object-fit: cover;
+}
+.swiper-slide:nth-child(2) img{
+
+}
+
+
+/* ========================= */
+/*      카드 추천 상단        */
+/* ========================= */
+.main-card-title,
+.inner-card {
+    width: 1220px;
+    margin: 60px auto 0;
+}
+
+.main-card-title h2 {
+    font-size: 28px;
+    margin-bottom: 40px;
+}
+
+/* 브랜드 아이콘 리스트 */
+.cardti {
+    display: flex;
+    justify-content: space-between;
+}
+.cardti li {
+    width: 122px;
+    height: 145px;
+    text-align: center;
+}
+
+.cardti img {
+    width: 74px;
+    height: 74px;
+    border-radius: 30px;
+    margin-left: 22px;
+}
+
+.cardti h5 {
+    font-size: 15px;
+    margin-top: 20px;
+    color: #222;
+}
+
+.cardti h5 span {
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.cardti p {
+    font-size: 14px;
+    font-weight: 500;
+    color: #888;
+}
+
+
+/* ========================= */
+/*   상단 카드 큰 리스트(문제부분) */
+/* ========================= */
+.inner_card {
+    width: 1220px;
+    margin: 40px auto 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 40px 20px;
+}
+
+.inner_card li {
+    text-align: center;
+}
+
+.inner_card li .big-card {
+    width: 200px;
+    height: 300px;
+    border-radius: 16px;
+    overflow: hidden;
+    margin: 0 auto 10px;
+}
+
+.inner_card li .big-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+
+/* ========================= */
+/*     중간 작은 카드 리스트   */
+/* ========================= */
+.inner-card h2 {
+    margin-bottom: 50px;
+}
+
+.inner_car {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 40px 20px;
+}
+
+/* 카드 공통 */
+.inner_car li {
+    text-align: center;
+}
+
+/* 카드 이미지 원형 박스 */
+.crecle {
+    width: 140px;
+    height: 140px;
+    margin: 0 auto;
+    background: #f5f5f5;
+    border-radius: 50%;
+    overflow: hidden;
+    position: relative;
+}
+
+.crecle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: 0.2s ease;
+}
+
+.crecle img:hover {
+    transform: translateY(-10px);
+}
+
+.inner_car h5 {
+    margin-top: 15px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.com {
+    font-size: 14px;
+    font-weight: 500;
+    color: #888;
+    margin-top: 4px;
+}
+
+.money {
+    margin-top: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    padding: 6px 12px;
+    background-color: #fceccf80;
+    color: #de7d00;
+    border: 1px solid;
+    border-radius: 40px;
+    display: inline-block;
+}
+
+
+/* ========================= */
+/*       하단 이미지          */
+/* ========================= */
+.m_hide {
+    width: 800px;
+    margin: 60px auto 0;
+}
+
+
+/* ========================= */
+/*         영상 영역          */
+/* ========================= */
+
+.video-fi {
+    width: 100%;
+    text-align: center;
+    margin-top: 80px;
+    margin-bottom: 50px;
+}

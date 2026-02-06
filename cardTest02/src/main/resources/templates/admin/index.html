@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>관리자 페이지</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Pretendard', sans-serif;
+        }
+
+        body {
+            margin: 0;
+            display: flex;
+            background: #f5f7fb;
+        }
+
+        /* ===============================
+           🔵 사이드바 (공통 통합)
+        ================================*/
+        .sidebar {
+            width: 240px;
+            height: 100vh;
+            background: #212529;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 100;
+            padding: 25px 20px;
+            color: white;
+        }
+
+        .sidebar h2 {
+            font-size: 20px;
+            margin-bottom: 30px;
+        }
+
+        .menu-item {
+            padding: 12px 15px;
+            background: #343a40;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .menu-item:hover { background: #495057; }
+
+        .menu-item.active {
+            background: #4dabf7;
+            color: black;
+            font-weight: bold;
+        }
+
+        .side-btn {
+            width: 100%;
+            margin-top: 20px;
+            padding: 12px 10px;
+            text-align: center;
+            border-radius: 8px;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        /* ===============================
+           🟧 콘텐츠 영역
+        ================================*/
+        .content {
+            margin-left: 240px;
+            width: calc(100% - 240px);
+            min-height: 100vh;
+            padding: 50px 0;
+            background: #f5f7fb;
+            display: flex;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+
+        #content-area {
+            width: 100%;
+            max-width: 1400px;
+            padding: 0 30px;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+
+<body>
+<div class="sidebar">
+    <h2>관리자 페이지</h2>
+
+    <div class="menu-item" onclick="loadPage('cards', event)">카드 관리</div>
+    <div class="menu-item" onclick="loadPage('benefits', event)">혜택 관리</div>
+    <div class="menu-item" onclick="loadPage('members', event)">회원 관리</div>
+    <div class="menu-item" onclick="loadPage('event', event)">이벤트 관리</div>
+
+    <button onclick="location.href='/'" class="side-btn" style="background:#4c6ef5;">
+        ← 메인으로 돌아가기
+    </button>
+</div>
+
+<div class="content" id="content-area"></div>
+
+<script>
+
+    /* ================================
+       🔥 페이지 로드 (SPA)
+    =================================*/
+    function loadPage(path, ev) {
+
+        if (ev) {
+            document.querySelectorAll('.menu-item').forEach(e => e.classList.remove('active'));
+            ev.target.classList.add('active');
+        }
+
+        fetch(`/admin/${path}`)
+            .then(res => res.text())
+            .then(html => {
+                document.querySelector('#content-area').innerHTML = html;
+            })
+            .catch(err => {
+                document.querySelector('#content-area').innerHTML = "<p>페이지 로드 실패</p>";
+                console.error(err);
+            });
+    }
+
+    /* ================================
+       🔎 카드 검색 (SPA)
+    =================================*/
+    function adminCardSearch(ev) {
+        ev.preventDefault();
+        const keyword = ev.target.adminsearch.value;
+        loadPage(`cards?adminsearch=${encodeURIComponent(keyword)}`);
+        return false;
+    }
+
+    /* ================================
+       🔎 혜택 검색 (SPA)
+    =================================*/
+    function adminBenefitSearch(ev) {
+        ev.preventDefault();
+        const keyword = ev.target.adminsearch.value;
+        loadPage(`benefits?adminsearch=${encodeURIComponent(keyword)}`);
+        return false;
+    }
+
+    /* ================================
+       🚀 초기 로딩
+    =================================*/
+    window.onload = function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const tab = urlParams.get("tab");
+
+        if (tab) {
+            loadPage(tab);
+            document.querySelectorAll('.menu-item').forEach(e => e.classList.remove("active"));
+            document.querySelector(`.menu-item[data-tab="${tab}"]`)?.classList.add("active");
+        } else {
+            loadPage("dashboard");
+        }
+    }
+
+    function goPage(pageNumber) {
+        // 페이지 번호가 음수로 내려가지 않도록 보정
+        if (pageNumber < 0) {
+            pageNumber = 0;
+        }
+        const keyword = document.querySelector("input[name='adminsearch']").value || "";
+        loadPage(`cards?page=${pageNumber}&size=20&adminsearch=${encodeURIComponent(keyword)}`);
+    }
+
+    function goBenefitPage(pageNumber) {
+        // 페이지 번호가 음수로 내려가지 않도록 보정
+        if (pageNumber < 0) {
+            pageNumber = 0;
+        }
+        const keyword = document.querySelector("input[name='adminsearch']").value || "";
+        loadPage(`benefits?page=${pageNumber}&size=20&adminsearch=${encodeURIComponent(keyword)}`);
+    }
+    function goMemberPage(pageNumber) {
+        // 페이지 번호가 음수로 내려가지 않도록 보정
+        if (pageNumber < 0) {
+            pageNumber = 0;
+        }
+        loadPage(`members?page=${pageNumber}&size=20`);
+    }
+    const keyword = document.querySelector("input[name='adminsearch']")?.value || '';
+    loadPage(`event?page=${page}&size=10&keyword=${encodeURIComponent(keyword)}`);
+
+    function goEventPage(pageNumber) {
+
+        // 페이지 번호가 음수로 내려가는 것 방지
+        if (pageNumber < 0) {
+            pageNumber = 0;
+        }
+
+        // 검색어가 있을 경우 포함
+        const keywordInput = document.querySelector("input[name='keyword']");
+        const keyword = keywordInput ? keywordInput.value : "";
+
+        loadPage(`event?page=${pageNumber}&size=10&keyword=${encodeURIComponent(keyword)}`);
+    }
+</script>
+
+</body>
+</html>

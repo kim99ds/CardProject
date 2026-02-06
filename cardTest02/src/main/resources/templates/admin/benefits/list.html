@@ -1,0 +1,226 @@
+<div class="admin-section">
+
+    <h1 class="page-title">혜택 관리</h1>
+
+    <!-- 상단 검색 + 버튼 -->
+    <div class="top-action">
+
+        <!-- 🔍 관리자 서버검색 (SPA) -->
+        <form id="benefitSearchForm"
+              onsubmit="return adminBenefitSearch(event)"
+              style="display:flex; gap:10px; align-items:center;">
+
+            <input type="text"
+                   name="adminsearch"
+                   th:value="${adminsearch}"
+                   placeholder="혜택명 또는 카드명 검색"
+                   class="admin-search-input">
+
+            <button type="submit" class="btn btn-black">검색</button>
+        </form>
+
+        <!-- 혜택 추가 버튼 -->
+        <a href="/admin/benefits/add" class="btn btn-green">혜택 추가하기</a>
+    </div>
+
+    <table class="admin-table">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>혜택명</th>
+            <th>카드명</th>
+            <th>관리</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr th:each="b : ${benefits}">
+            <td th:text="${b.id}"></td>
+
+            <td class="bnf-name">
+                <a th:href="@{|/admin/benefits/${b.id}|}" class="table-link">
+                    <span th:text="${b.bnfName}"></span>
+                </a>
+            </td>
+
+            <td class="bnf-card" th:text="${b.card.cardName}"></td>
+
+            <td>
+                <a th:href="@{|/admin/benefits/${b.id}/edit|}" class="btn btn-green">수정</a>
+
+                <form th:action="@{|/admin/benefits/${b.id}/delete|}"
+                      method="post" style="display:inline;">
+                    <button type="submit" class="btn btn-red"
+                            onclick="return confirm('삭제할까요?');">삭제</button>
+                </form>
+            </td>
+        </tr>
+
+        <tr th:if="${benefits == null or #lists.isEmpty(benefits)}">
+            <td colspan="4">등록된 혜택이 없습니다.</td>
+        </tr>
+        </tbody>
+    </table>
+    <!-- 페이지네이션 (10개씩 블록) -->
+    <div class="pagination" th:if="${totalPages > 1}">
+        <ul>
+
+            <th:block th:with="
+            blockSize=10,
+            currentBlock=${currentPage} / ${blockSize},
+            startPage=${currentBlock} * ${blockSize},
+            endPage=${startPage + blockSize - 1 > totalPages - 1 ? totalPages - 1 : startPage + blockSize - 1}
+        ">
+
+                <!-- ⏮ 맨 처음 -->
+                <li th:if="${currentPage > 0}">
+                    <a href="javascript:void(0)" th:attr="onclick=|goBenefitPage(0)|">⏮</a>
+                </li>
+
+                <!-- ◀ 이전 블록 -->
+                <li th:if="${startPage > 0}">
+                    <a href="javascript:void(0)" th:attr="onclick=|goBenefitPage(${startPage - blockSize})|">◀</a>
+                </li>
+
+                <!-- 페이지 번호 -->
+                <li th:each="i : ${#numbers.sequence(startPage, endPage)}">
+                    <a href="javascript:void(0)"
+                       th:attr="onclick=|goBenefitPage(${i})|"
+                       th:text="${i + 1}"
+                       th:classappend="${i == currentPage} ? 'active' : ''">
+                    </a>
+                </li>
+
+                <!-- ▶ 다음 블록 -->
+                <li th:if="${endPage < totalPages - 1}">
+                    <a href="javascript:void(0)" th:attr="onclick=|goBenefitPage(${startPage + blockSize})|">▶</a>
+                </li>
+
+                <!-- ⏭ 맨 끝 -->
+                <li th:if="${currentPage < totalPages - 1}">
+                    <a href="javascript:void(0)" th:attr="onclick=|goBenefitPage(${totalPages - 1})|">⏭</a>
+                </li>
+
+            </th:block>
+
+        </ul>
+    </div>
+</div>
+
+
+<style>
+
+    .admin-section {
+        width: 100%;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .page-title {
+        font-size: 26px;
+        font-weight: 700;
+        margin-bottom: 20px;
+        color: #333;
+    }
+
+    .top-action {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        gap: 10px;
+    }
+
+    .admin-search-input {
+        padding: 10px 14px;
+        width: 250px;
+        border-radius: 8px;
+        border: 1px solid #d1d5db;
+        font-size: 0.9em;
+    }
+
+    .btn {
+        padding: 8px 14px;
+        border-radius: 8px;
+        font-size: 0.9em;
+        font-weight: 600;
+        cursor: pointer;
+        color: #fff;
+        margin: 2px;
+        display: inline-block;
+        text-decoration: none;
+        transition: 0.2s;
+    }
+
+    .btn-green { background: #37b24d; }
+    .btn-green:hover { background: #2f9e44; }
+
+    .btn-red { background: #ff6b6b; }
+    .btn-red:hover { background: #fa5252; }
+
+    .btn-black { background: #343a40; }
+    .btn-black:hover { background: #212529; }
+
+    .admin-table {
+        width: 100%;
+        background: #fff;
+        border-collapse: collapse;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    }
+
+    th, td {
+        padding: 14px;
+        font-size: 0.95em;
+        border-bottom: 1px solid #e1e5ee;
+        text-align: center;
+    }
+
+    th {
+        background: #e9ecf5;
+        font-weight: 700;
+    }
+
+    tr:hover td {
+        background: #f8faff;
+    }
+
+    .table-link {
+        color: #4c6ef5;
+        font-weight: bold;
+        text-decoration: none;
+    }
+    .pagination {
+        margin-top: 25px;
+        display: flex;
+        justify-content: center;
+    }
+
+    .pagination ul {
+        display: flex;
+        gap: 8px;
+        padding: 0;
+        list-style: none;
+    }
+
+    .pagination a {
+        padding: 6px 12px;
+        border-radius: 6px;
+        background: #e9ecef;
+        color: #333;
+        text-decoration: none;
+        font-size: 0.9em;
+        transition: 0.2s;
+    }
+
+    .pagination a:hover {
+        background: #ced4da;
+    }
+
+    .pagination a.active {
+        background: #4c6ef5;
+        color: #fff;
+        font-weight: bold;
+    }
+</style>

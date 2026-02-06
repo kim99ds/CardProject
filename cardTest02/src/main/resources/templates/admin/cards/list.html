@@ -1,0 +1,239 @@
+<!-- cards/list.html (fragment) -->
+<div class="admin-section">
+
+    <h1 class="page-title">카드 관리</h1>
+
+    <!-- 🔍 검색 + 상단 버튼 -->
+    <div class="top-action">
+
+        <!-- 🔥 관리자 검색 (SPA 방식) -->
+        <form id="adminSearchForm"
+              onsubmit="return adminCardSearch(event)"
+              style="display:flex; gap:10px; align-items:center;">
+
+            <input type="text"
+                   name="adminsearch"
+                   th:value="${adminsearch}"
+                   placeholder="카드명 또는 브랜드 검색"
+                   class="admin-search-input">
+
+            <button type="submit" class="btn btn-black">검색</button>
+        </form>
+
+        <a href="/admin/cards/add" class="btn btn-green">카드 추가하기</a>
+    </div>
+
+    <!-- 🔥 선택 삭제 form -->
+    <form id="deleteForm"
+          th:action="@{/admin/cards/deleteSelected}"
+          method="post">
+
+        <table class="admin-table">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>카드명</th>
+                <th>브랜드</th>
+                <th>관리</th>
+            </tr>
+            </thead>
+
+            <tbody id="cardTableBody">
+
+            <tr th:each="c : ${cards}">
+                <td th:text="${c.id}"></td>
+
+                <td class="card-name">
+                    <a th:href="@{|/admin/cards/${c.id}|}" class="table-link">
+                        <span th:text="${c.cardName}"></span>
+                    </a>
+                </td>
+
+                <td class="card-brand" th:text="${c.cardBrand}"></td>
+
+                <td>
+                    <a th:href="@{|/admin/cards/${c.id}/edit|}" class="btn btn-green">수정</a>
+
+                    <form th:action="@{|/admin/cards/${c.id}/delete|}"
+                          method="post"
+                          style="display:inline;">
+                        <button type="submit"
+                                class="btn btn-red"
+                                onclick="return confirm('정말 삭제할까요?');">삭제</button>
+                    </form>
+                </td>
+            </tr>
+
+            <tr th:if="${#lists.isEmpty(cards)}">
+                <td colspan="5">등록된 카드가 없습니다.</td>
+            </tr>
+
+            </tbody>
+        </table>
+        <!-- 페이지네이션 (10개씩 블록) -->
+        <div class="pagination" th:if="${totalPages > 1}">
+            <ul>
+                <!-- 🔢 블록 계산 -->
+                <th:block th:with="
+            blockSize=10,
+            currentBlock=${currentPage} / ${blockSize},
+            startPage=${currentBlock} * ${blockSize},
+            endPage=${startPage + blockSize - 1 > totalPages - 1 ? totalPages - 1 : startPage + blockSize - 1}
+        ">
+
+                    <!-- ⏮ 맨 처음 -->
+                    <li th:if="${currentPage > 0}">
+                        <a href="javascript:void(0)" th:attr="onclick=|goPage(0)|">⏮</a>
+                    </li>
+
+                    <!-- ◀ 이전 블록 -->
+                    <li th:if="${startPage > 0}">
+                        <a href="javascript:void(0)" th:attr="onclick=|goPage(${startPage - blockSize})|">◀</a>
+                    </li>
+
+                    <!-- 페이지 번호들 -->
+                    <li th:each="i : ${#numbers.sequence(startPage, endPage)}">
+                        <a href="javascript:void(0)"
+                           th:attr="onclick=|goPage(${i})|"
+                           th:text="${i + 1}"
+                           th:classappend="${i == currentPage} ? 'active' : ''">
+                        </a>
+                    </li>
+
+                    <!-- ▶ 다음 블록 -->
+                    <li th:if="${endPage < totalPages - 1}">
+                        <a href="javascript:void(0)" th:attr="onclick=|goPage(${startPage + blockSize})|">▶</a>
+                    </li>
+
+                    <!-- ⏭ 맨 끝 -->
+                    <li th:if="${currentPage < totalPages - 1}">
+                        <a href="javascript:void(0)" th:attr="onclick=|goPage(${totalPages - 1})|">⏭</a>
+                    </li>
+                </th:block>
+            </ul>
+        </div>
+    </form>
+</div>
+
+
+<!-- =========================
+     스타일
+========================= -->
+<style>
+
+    .admin-section {
+        width: 100%;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .page-title {
+        font-size: 26px;
+        font-weight: 700;
+        margin-bottom: 20px;
+        color: #333;
+    }
+
+    /* 상단 검색 + 버튼 */
+    .top-action {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        gap: 10px;
+    }
+
+    .admin-search-input {
+        padding: 10px 14px;
+        width: 250px;
+        border-radius: 8px;
+        border: 1px solid #d1d5db;
+        font-size: 0.9em;
+    }
+
+    .admin-table {
+        width: 100%;
+        background: #fff;
+        border-collapse: collapse;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    }
+
+    th, td {
+        padding: 14px;
+        font-size: 0.95em;
+        border-bottom: 1px solid #e1e5ee;
+        text-align: center;
+    }
+
+    th {
+        background: #e9ecf5;
+        font-weight: 700;
+    }
+
+    tr:hover td {
+        background: #f8faff;
+    }
+
+    .table-link {
+        color: #4c6ef5;
+        font-weight: bold;
+        text-decoration: none;
+    }
+
+    .btn {
+        padding: 8px 14px;
+        border-radius: 8px;
+        font-size: 0.9em;
+        font-weight: 600;
+        cursor: pointer;
+        color: #fff;
+        margin: 2px;
+        display: inline-block;
+        text-decoration: none;
+        transition: 0.2s;
+    }
+
+    .btn-green { background: #37b24d; }
+    .btn-green:hover { background: #2f9e44; }
+
+    .btn-red { background: #ff6b6b; }
+    .btn-red:hover { background: #fa5252; }
+
+    .btn-black { background: #343a40; }
+    .btn-black:hover { background: #212529; }
+
+    .pagination {
+        margin-top: 25px;
+        display: flex;
+        justify-content: center;
+    }
+
+    .pagination ul {
+        display: flex;
+        gap: 8px;
+        padding: 0;
+        list-style: none;
+    }
+
+    .pagination a {
+        padding: 6px 12px;
+        border-radius: 6px;
+        background: #e9ecef;
+        color: #333;
+        text-decoration: none;
+        font-size: 0.9em;
+        transition: 0.2s;
+    }
+
+    .pagination a:hover {
+        background: #ced4da;
+    }
+
+    .pagination a.active {
+        background: #4c6ef5;
+        color: #fff;
+        font-weight: bold;
+    }
+</style>
